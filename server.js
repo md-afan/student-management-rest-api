@@ -94,6 +94,25 @@ app.put("/students/:id", (req, res) => {
     res.status(200).json(student);
 });
 
+app.delete("/students/:id", (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const student = students.find(s => s.id === id);
+
+    if (!student) {
+        return res.status(404).json({
+            message: "Student not found"
+        });
+    }
+
+    students = students.filter(s => s.id !== id);
+
+    res.status(200).json({
+        message: "Student deleted successfully"
+    });
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
