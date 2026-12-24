@@ -68,6 +68,32 @@ app.post("/students", (req, res) => {
     res.status(201).json(student);
 });
 
+app.put("/students/:id", (req, res) => {
+
+    const id = Number(req.params.id);
+
+    const student = students.find(s => s.id === id);
+
+    if (!student) {
+        return res.status(404).json({
+            message: "Student not found"
+        });
+    }
+
+    const { name, course } = req.body || {};
+
+    if (!name || !course) {
+        return res.status(400).json({
+            message: "Name and course are required"
+        });
+    }
+
+    student.name = name;
+    student.course = course;
+
+    res.status(200).json(student);
+});
+
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
