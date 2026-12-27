@@ -73,7 +73,22 @@ app.get("/", (req, res) => {
 
 
 app.get("/students", (req, res) => {
-    res.status(200).json(students);
+
+    const { search = "" } = req.query;
+
+    if (typeof search !== "string") {
+        return res.status(400).json({
+            message: "Use search only once"
+        });
+    }
+
+    const query = search.trim().toLowerCase();
+
+    let result = students.filter(
+        s => s.name.toLowerCase().includes(query)
+    );
+
+    res.json(result);
 });
 
 app.get("/students/:id", (req, res) => {
