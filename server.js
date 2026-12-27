@@ -192,6 +192,12 @@ function updateStudent(req, res) {
 
 app.put("/students/:id", validateStudent, updateStudent);
 
+app.patch(
+    "/students/:id",
+    validateStudent,
+    updateStudent
+);
+
 app.delete("/students/:id", (req, res) => {
 
     const id = Number(req.params.id);
