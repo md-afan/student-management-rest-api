@@ -90,3 +90,35 @@ Restarting the server resets all changes.
 MD AFAN
 
 GitHub — https://github.com/md-afan
+
+## Version 2.0.0
+
+### New Features
+
+- Reusable input validation middleware
+- Case-insensitive student search
+- Course-based filtering
+- Ascending and descending sorting
+- Partial updates using PATCH
+- Query parameter validation
+
+### Query Parameters
+
+| Parameter | Description |
+|-----------|-------------|
+| search | Search students by name |
+| course | Filter students by course |
+| sort | Sort by id, name or course |
+| order | asc or desc |
+
+### Example Requests
+
+GET /students?search=afan
+
+GET /students?course=B.Tech
+
+GET /students?sort=name&order=asc
+
+GET /students?search=a&course=B.Tech
+
+PATCH /students/1
