@@ -74,7 +74,7 @@ app.get("/", (req, res) => {
 
 app.get("/students", (req, res) => {
 
-    // Search Logic
+    // 1. Search Logic
     const { search = "" } = req.query;
 
     if (typeof search !== "string") {
@@ -89,7 +89,8 @@ app.get("/students", (req, res) => {
         s => s.name.toLowerCase().includes(query)
     );
 
-    // Filtering Logic
+
+    // 2. Filtering Logic
     const { course = "" } = req.query;
 
     if (typeof course !== "string") {
@@ -106,7 +107,39 @@ app.get("/students", (req, res) => {
         );
     }
 
-    // Final Response
+
+    // 3. Sorting Logic
+    const {
+        sort = "id",
+        order = "asc"
+    } = req.query;
+
+    if (
+        !["id", "name", "course"].includes(sort) ||
+        !["asc", "desc"].includes(order)
+    ) {
+        return res.status(400).json({
+            message: "Invalid sort or order"
+        });
+    }
+
+    const direction = order === "asc" ? 1 : -1;
+
+    result.sort((a, b) => {
+
+        if (sort === "id") {
+            return (a.id - b.id) * direction;
+        }
+
+        return a[sort].localeCompare(
+            b[sort],
+            "en",
+            { sensitivity: "base" }
+        ) * direction;
+    });
+
+
+    // 4. Final Response
     res.json(result);
 });
 
