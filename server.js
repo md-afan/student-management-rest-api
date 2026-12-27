@@ -21,6 +21,50 @@ let students = [
 
 let nextId = 3;
 
+function validateStudent(req, res, next) {
+
+    const body = req.body;
+    const allowed = ["name", "course"];
+
+    if (!body || typeof body !== "object" ||
+        Array.isArray(body)) {
+
+        return res.status(400).json({
+            message: "Send a JSON object"
+        });
+    }
+
+    const keys = Object.keys(body);
+
+    if (!keys.length ||
+        keys.some(key => !allowed.includes(key))) {
+
+        return res.status(400).json({
+            message: "Only name and course are allowed"
+        });
+    }
+
+    const fields = req.method === "PATCH"
+        ? keys
+        : allowed;
+
+    for (const key of fields) {
+
+        const value = body[key];
+
+        if (typeof value !== "string" || !value.trim()) {
+
+            return res.status(400).json({
+                message: key + " must be a non-empty string"
+            });
+        }
+
+        body[key] = value.trim();
+    }
+
+    next();
+}
+
 app.get("/", (req, res) => {
     res.json({
         message: "Student API is running"
@@ -47,15 +91,9 @@ app.get("/students/:id", (req, res) => {
     res.status(200).json(student);
 });
 
-app.post("/students", (req, res) => {
+app.post("/students", validateStudent, (req, res) => {
 
-    const { name, course } = req.body || {};
-
-    if (!name || !course) {
-        return res.status(400).json({
-            message: "Name and course are required"
-        });
-    }
+    const { name, course } = req.body;
 
     const student = {
         id: nextId++,
@@ -68,11 +106,11 @@ app.post("/students", (req, res) => {
     res.status(201).json(student);
 });
 
-app.put("/students/:id", (req, res) => {
+function updateStudent(req, res) {
 
-    const id = Number(req.params.id);
-
-    const student = students.find(s => s.id === id);
+    const student = students.find(
+        s => s.id === Number(req.params.id)
+    );
 
     if (!student) {
         return res.status(404).json({
@@ -80,19 +118,12 @@ app.put("/students/:id", (req, res) => {
         });
     }
 
-    const { name, course } = req.body || {};
+    Object.assign(student, req.body);
 
-    if (!name || !course) {
-        return res.status(400).json({
-            message: "Name and course are required"
-        });
-    }
+    res.json(student);
+}
 
-    student.name = name;
-    student.course = course;
-
-    res.status(200).json(student);
-});
+app.put("/students/:id", validateStudent, updateStudent);
 
 app.delete("/students/:id", (req, res) => {
 
