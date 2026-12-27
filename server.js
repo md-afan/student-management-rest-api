@@ -74,6 +74,7 @@ app.get("/", (req, res) => {
 
 app.get("/students", (req, res) => {
 
+    // Search Logic
     const { search = "" } = req.query;
 
     if (typeof search !== "string") {
@@ -88,6 +89,24 @@ app.get("/students", (req, res) => {
         s => s.name.toLowerCase().includes(query)
     );
 
+    // Filtering Logic
+    const { course = "" } = req.query;
+
+    if (typeof course !== "string") {
+        return res.status(400).json({
+            message: "Use course only once"
+        });
+    }
+
+    const selected = course.trim().toLowerCase();
+
+    if (selected) {
+        result = result.filter(
+            s => s.course.toLowerCase() === selected
+        );
+    }
+
+    // Final Response
     res.json(result);
 });
 
